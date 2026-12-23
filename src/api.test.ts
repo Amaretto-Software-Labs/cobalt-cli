@@ -17,6 +17,29 @@ afterEach(() => {
 });
 
 describe("CobaltApiClient", () => {
+  it("maps the current Loop preflight operation without enabling live reads", async () => {
+    const workspaceId = "22222222-2222-4222-8222-222222222222";
+    const fetch = vi.fn<(url: URL, init: RequestInit) => Promise<Response>>(
+      async () => json({ result: { items: [] } }, 200),
+    );
+    vi.stubGlobal("fetch", fetch);
+    const client = new CobaltApiClient(
+      resolveEnvironment("dev"),
+      tokenProvider,
+    );
+    const body = { operation: "list_preflight_sources" };
+    expect(await client.inspectLoopPreflight(workspaceId, body)).toEqual({
+      result: { items: [] },
+    });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(new URL(url).pathname).toBe(
+      `/v1/workspaces/${workspaceId}/loop-preflight`,
+    );
+    expect(init.method).toBe("POST");
+    expect(init.body).toBe(JSON.stringify(body));
+  });
+
   it("retries a mutation with the same body and idempotency key", async () => {
     const requests: RequestInit[] = [];
     let call = 0;

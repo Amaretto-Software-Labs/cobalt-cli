@@ -3296,610 +3296,6 @@
         ]
       }
     },
-    "/v1/tasks/{taskId}/suspend": {
-      "post": {
-        "tags": [
-          "Cobalt External API"
-        ],
-        "operationId": "SuspendTask",
-        "parameters": [
-          {
-            "name": "taskId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "A non-empty UUID that makes this mutation safe to retry.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EmptyMutationRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LifecycleOperationResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "Payment Required",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Payload Too Large",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "CobaltOAuth": [
-              "cobaltcode.external.read",
-              "cobaltcode.external.operate"
-            ]
-          },
-          {
-            "CobaltApiCredential": []
-          }
-        ]
-      }
-    },
-    "/v1/tasks/{taskId}/resume": {
-      "post": {
-        "tags": [
-          "Cobalt External API"
-        ],
-        "operationId": "ResumeTask",
-        "parameters": [
-          {
-            "name": "taskId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "A non-empty UUID that makes this mutation safe to retry.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResumeTaskRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LifecycleOperationResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "Payment Required",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Payload Too Large",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "CobaltOAuth": [
-              "cobaltcode.external.read",
-              "cobaltcode.external.operate"
-            ]
-          },
-          {
-            "CobaltApiCredential": []
-          }
-        ]
-      }
-    },
     "/v1/tasks/wait": {
       "post": {
         "tags": [
@@ -7989,6 +7385,148 @@
         ]
       }
     },
+    "/v1/workspaces/{workspaceId}/loop-preflight": {
+      "post": {
+        "tags": [
+          "Cobalt External API"
+        ],
+        "description": "Discover preflight reads, validate or preview a definition, or inspect occurrence activity. Live preview also requires operate scope and explicit confirmation of provider reads.",
+        "operationId": "InspectLoopPreflight",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectLoopPreflightRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectLoopPreflightResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "CobaltOAuth": [
+              "cobaltcode.external.read"
+            ]
+          },
+          {
+            "CobaltApiCredential": []
+          }
+        ]
+      }
+    },
     "/v1/browser-client-sessions/{sessionId}": {
       "put": {
         "tags": [
@@ -9626,308 +9164,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DeleteWorkerRoleResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "Payment Required",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Payload Too Large",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalApiProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "CobaltOAuth": [
-              "cobaltcode.external.read",
-              "cobaltcode.external.operate"
-            ]
-          },
-          {
-            "CobaltApiCredential": []
-          }
-        ]
-      }
-    },
-    "/v1/tasks/{taskId}/auto-wake": {
-      "put": {
-        "tags": [
-          "Cobalt External API"
-        ],
-        "operationId": "SetTaskAutoWake",
-        "parameters": [
-          {
-            "name": "taskId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "A non-empty UUID that makes this mutation safe to retry.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetTaskAutoWakeRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
-            "headers": {
-              "Cobalt-Idempotency-Outcome": {
-                "description": "The product idempotency outcome when one is available for this response.",
-                "schema": {
-                  "enum": [
-                    "created",
-                    "recovered",
-                    "replay",
-                    "conflict",
-                    "in_progress"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TaskAutoWakeResponse"
                 }
               }
             }
@@ -15324,10 +14560,6 @@
             "type": "boolean",
             "default": false
           },
-          "autoWakeOnResume": {
-            "type": "boolean",
-            "default": true
-          },
           "defaultRoleKey": {
             "type": [
               "null",
@@ -16021,6 +15253,117 @@
         },
         "additionalProperties": false
       },
+      "InspectLoopPreflightRequest": {
+        "required": [
+          "operation"
+        ],
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string"
+          },
+          "loopId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "definitionVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "document": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "plugin": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "readOperation": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "input": {},
+          "fixtures": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LoopPreflightFixture"
+            }
+          },
+          "eventId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "scheduledAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "liveReadsConfirmed": {
+            "type": "boolean",
+            "default": false
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "search": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "includeApprovalReview": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "InspectLoopPreflightResponse": {
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/JsonElement"
+          }
+        },
+        "additionalProperties": false
+      },
       "LoopAgentDefinition": {
         "required": [
           "accountId",
@@ -16070,6 +15413,61 @@
               "null",
               "string"
             ]
+          },
+          "groupBy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "enum": [
+                  "subject",
+                  "source"
+                ],
+                "type": "string"
+              },
+              {
+                "required": [
+                  "jsonPointer"
+                ],
+                "type": "object",
+                "properties": {
+                  "jsonPointer": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^/(?:[^~]|~[01])*$",
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ],
+            "description": "The event inbox grouping for collect_in_inbox. Source and JSON pointer grouping apply to workspace webhooks."
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoopAzureTaskAccess": {
+        "required": [
+          "connectionId",
+          "displayName",
+          "identityMode",
+          "validationStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "identityMode": {
+            "type": "string"
+          },
+          "validationStatus": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -16092,7 +15490,10 @@
             "format": "uuid"
           },
           "eventReceiptId": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "format": "uuid"
           },
           "definitionVersion": {
@@ -16125,6 +15526,59 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "inboxGroupId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "readRunId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "acknowledgedRunId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "sourceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "sourceKind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subjectKind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subjectId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "deliveryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         },
         "additionalProperties": false
@@ -16448,6 +15902,15 @@
             "items": {
               "$ref": "#/components/schemas/LoopEventCatalog"
             }
+          },
+          "azureTaskAccess": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/LoopAzureTaskAccess"
+            }
           }
         },
         "additionalProperties": false
@@ -16557,6 +16020,37 @@
               "null",
               "string"
             ]
+          },
+          "azureRecoverySupported": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "providerResourceId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "connectionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "connectionDisplayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "inboxGroupingModes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -16578,6 +16072,13 @@
           },
           "locator": {
             "type": "string"
+          },
+          "connectionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         },
         "additionalProperties": false
@@ -16804,6 +16305,90 @@
         },
         "additionalProperties": false
       },
+      "LoopPreflightDefinition": {
+        "required": [
+          "apiVersion",
+          "javascript",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "apiVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "javascript": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoopPreflightSourceDefinition"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoopPreflightFixture": {
+        "required": [
+          "alias",
+          "operation",
+          "arguments",
+          "response"
+        ],
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "arguments": {
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "response": {
+            "$ref": "#/components/schemas/JsonElement"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoopPreflightSourceDefinition": {
+        "required": [
+          "alias",
+          "plugin",
+          "connection",
+          "resource",
+          "operations"
+        ],
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string"
+          },
+          "plugin": {
+            "type": "string"
+          },
+          "connection": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resource": {
+            "type": "string"
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "LoopRepositoryDefinition": {
         "required": [
           "id",
@@ -16962,6 +16547,13 @@
               "null",
               "string"
             ]
+          },
+          "inboxGroupId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         },
         "additionalProperties": false
@@ -17296,6 +16888,16 @@
             "items": {
               "$ref": "#/components/schemas/LoopEventDefinition"
             }
+          },
+          "preflight": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LoopPreflightDefinition"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -17783,22 +17385,6 @@
         },
         "additionalProperties": false
       },
-      "ResumeTaskRequest": {
-        "type": "object",
-        "properties": {
-          "agent": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/AgentSelection"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false
-      },
       "RunLoopRequest": {
         "type": "object",
         "properties": {
@@ -17954,18 +17540,6 @@
               "string"
             ],
             "format": "uuid"
-          }
-        },
-        "additionalProperties": false
-      },
-      "SetTaskAutoWakeRequest": {
-        "required": [
-          "enabled"
-        ],
-        "type": "object",
-        "properties": {
-          "enabled": {
-            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -18493,23 +18067,6 @@
         },
         "additionalProperties": false
       },
-      "TaskAutoWakeResponse": {
-        "required": [
-          "taskId",
-          "autoWakeOnResume"
-        ],
-        "type": "object",
-        "properties": {
-          "taskId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "autoWakeOnResume": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
       "TaskCheckoutSummary": {
         "required": [
           "checkoutId",
@@ -18564,7 +18121,6 @@
           "lastActivityAt",
           "lastEventSequence",
           "lastMessageSequence",
-          "autoWakeOnResume",
           "retentionMode",
           "expiresAt",
           "expiredAt",
@@ -18651,9 +18207,6 @@
               "string"
             ],
             "format": "int64"
-          },
-          "autoWakeOnResume": {
-            "type": "boolean"
           },
           "retentionMode": {
             "type": "string"
@@ -19007,6 +18560,12 @@
           },
           "createdByMe": {
             "type": "boolean"
+          },
+          "agentKind": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -19272,6 +18831,16 @@
               "string"
             ],
             "format": "int64"
+          },
+          "preflightAuthorizationConfirmed": {
+            "type": "boolean",
+            "default": false
+          },
+          "preflightReviewFingerprint": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false

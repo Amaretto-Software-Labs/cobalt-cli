@@ -24,6 +24,7 @@ function setup(api: object = {}) {
     output: {
       mode: "json",
       result: vi.fn(),
+      warning: vi.fn(),
       beginMutation: vi.fn(),
       complete: vi.fn(),
       error: vi.fn(),
@@ -58,9 +59,12 @@ describe("process command contracts", () => {
       "--instructions-file",
       "role.md",
     ],
-    ["task", "resume", task, "--role", "reviewer"],
+    ["task", "resume", task],
+    ["task", "suspend", task],
+    ["task", "auto-wake", task, "off"],
+    ["task", "create", "--message", "test", "--no-auto-wake"],
   ])(
-    "rejects missing concurrency or unsupported resume arguments: %j",
+    "rejects missing concurrency or unsupported lifecycle commands: %j",
     async (...args) => {
       vi.spyOn(process.stderr, "write").mockImplementation(() => true);
       const { runtime } = setup();
@@ -177,21 +181,54 @@ describe("process command contracts", () => {
     );
     expect(resumeTask).not.toHaveBeenCalled();
   });
-  it("saves auto-wake off without operating compute", async () => {
-    const setTaskAutoWake = vi.fn(async () => ({
-      value: { taskId: task, autoWakeOnResume: false },
-    }));
-    const { runtime } = setup({ setTaskAutoWake });
+  it("reports an already finished prompt without claiming a cancellation", async () => {
+    const value = {
+      taskId: task,
+      status: "not_running",
+      partialChangesMayRemain: false,
+    };
+    const cancelTurn = vi.fn(async () => ({ value }));
+    const { runtime, context } = setup({ cancelTurn });
     expect(
       await runProgram(runtime, [
         "task",
-        "auto-wake",
+        "cancel",
         task,
-        "off",
         "--idempotency-key",
         key,
       ]),
     ).toBe(0);
-    expect(setTaskAutoWake).toHaveBeenCalledWith(task, false, key);
+    expect(context.output.warning).not.toHaveBeenCalled();
+    expect(context.output.result).toHaveBeenCalledWith(
+      "taskCancellation",
+      value,
+      key,
+      undefined,
+    );
+    expect(cancelTurn).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels the active prompt with the supplied idempotency key", async () => {
+    const cancelTurn = vi.fn(async () => ({
+      value: {
+        taskId: task,
+        status: "accepted",
+        partialChangesMayRemain: true,
+      },
+    }));
+    const { runtime, context } = setup({ cancelTurn });
+    expect(
+      await runProgram(runtime, [
+        "task",
+        "cancel",
+        task,
+        "--idempotency-key",
+        key,
+      ]),
+    ).toBe(0);
+    expect(context.output.warning).toHaveBeenCalledWith(
+      expect.stringContaining("Changes already made"),
+    );
+    expect(cancelTurn).toHaveBeenCalledWith(task, key);
   });
 });

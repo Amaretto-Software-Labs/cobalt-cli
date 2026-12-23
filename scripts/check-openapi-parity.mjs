@@ -143,6 +143,10 @@ const expected = new Map([
     ["ListLoopEventDescriptors", "listLoopEventDescriptors"],
   ],
   [
+    "POST /v1/workspaces/{workspaceId}/loop-preflight",
+    ["InspectLoopPreflight", "inspectLoopPreflight"],
+  ],
+  [
     "POST /v1/workspaces/{workspaceId}/loop-schedule-preview",
     ["PreviewLoopSchedule", "previewLoopSchedule"],
   ],
@@ -166,7 +170,6 @@ const expected = new Map([
     "DELETE /v1/workspaces/{workspaceId}/worker-roles/{roleKey}",
     ["DeleteWorkerRole", "deleteWorkerRole"],
   ],
-  ["PUT /v1/tasks/{taskId}/auto-wake", ["SetTaskAutoWake", "setTaskAutoWake"]],
 
   ["GET /v1/workspaces", ["ListWorkspaces", "listWorkspaces"]],
   [
@@ -193,8 +196,6 @@ const expected = new Map([
     ["SteerTaskMessage", "steerMessage"],
   ],
   ["POST /v1/tasks/{taskId}/turn/cancel", ["CancelTaskTurn", "cancelTurn"]],
-  ["POST /v1/tasks/{taskId}/suspend", ["SuspendTask", "suspendTask"]],
-  ["POST /v1/tasks/{taskId}/resume", ["ResumeTask", "resumeTask"]],
   ["DELETE /v1/tasks/{taskId}", ["DeleteTask", "deleteTask"]],
   ["POST /v1/tasks/wait", ["WaitForTasks", "waitForTasks"]],
 ]);
