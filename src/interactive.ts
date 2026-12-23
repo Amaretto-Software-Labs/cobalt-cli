@@ -11,7 +11,7 @@ import {
   type PageLike,
   type Runtime,
 } from "./runtime.js";
-import { isTerminalTaskStatus } from "./task-status.js";
+import { cancellationFeedback, isTerminalTaskStatus } from "./task-status.js";
 
 export async function runInteractive(
   runtime: Runtime,
@@ -432,7 +432,11 @@ export async function runInteractive(
         }
         if (command === "/cancel") {
           if (
-            !(await confirm(terminal, signal, "Cancel the active turn? [y/N] "))
+            !(await confirm(
+              terminal,
+              signal,
+              "Cancel the active prompt? [y/N] ",
+            ))
           )
             continue;
           await context.tokenProvider.preflight([
@@ -443,57 +447,15 @@ export async function runInteractive(
             "cancel turn",
             async (key, operationSignal) =>
               await context.api.cancelTurn(taskId, key, operationSignal),
-            async (_result, key) => {
-              writeInteractive(
-                `Accepted cancel with idempotency key ${key}.\n`,
-              );
-              writeInteractive(
-                "cobalt: warning: partial file, Git, or provider changes may remain.\n",
-                "stderr",
-              );
+            async (result, key) => {
+              const feedback = cancellationFeedback(result.value);
+              writeInteractive(`${feedback.message} Idempotency key ${key}.\n`);
+              if (feedback.warning)
+                writeInteractive(
+                  `cobalt: warning: ${feedback.warning}\n`,
+                  "stderr",
+                );
             },
-            signal,
-          );
-          continue;
-        }
-        if (command === "/suspend") {
-          if (
-            !(await confirm(
-              terminal,
-              signal,
-              "Suspend the task computer? [y/N] ",
-            ))
-          )
-            continue;
-          await context.tokenProvider.preflight([
-            "cobaltcode.external.operate",
-          ]);
-          const taskId = requireTask(activeTask);
-          await mutations.execute(
-            "suspend task",
-            async (key, operationSignal) =>
-              await context.api.suspendTask(taskId, key, operationSignal),
-            async (_result, key) =>
-              writeInteractive(
-                `Accepted suspension with idempotency key ${key}.\n`,
-              ),
-            signal,
-          );
-          continue;
-        }
-        if (command === "/resume") {
-          await context.tokenProvider.preflight([
-            "cobaltcode.external.operate",
-          ]);
-          const taskId = requireTask(activeTask);
-          await mutations.execute(
-            "resume task",
-            async (key, operationSignal) =>
-              await context.api.resumeTask(taskId, {}, key, operationSignal),
-            async (_result, key) =>
-              writeInteractive(
-                `Accepted resume with idempotency key ${key}.\n`,
-              ),
             signal,
           );
           continue;
@@ -1141,7 +1103,7 @@ function help(): void {
     "/tasks  /search <query>  /enter [task-id]  /leave  /new",
     "/show  /messages  /message-search <query>  /events",
     "/send [--no-follow] <message>  /compose  /steer <message-id>",
-    "/cancel  /suspend  /resume  /wait [seconds]  /follow  /open",
+    "/cancel  /wait [seconds]  /follow  /open",
     "/status  /login  /logout  /environment",
     "/retry  /clear  /exit",
     "Any non-command line sends a follow-up to the active task and follows it.",

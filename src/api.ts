@@ -148,7 +148,7 @@ const steerResponseSchema = z.looseObject({
 });
 const cancelResponseSchema = z.looseObject({
   taskId: guid,
-  status: z.string(),
+  status: z.enum(["accepted", "not_running", "canceled"]),
   partialChangesMayRemain: z.boolean(),
   lastEventSequence: sequence,
   acceptedAt: z.string(),
@@ -695,6 +695,17 @@ export class CobaltApiClient {
       }),
     );
   }
+  public inspectLoopPreflight(
+    workspaceId: string,
+    body: { operation: string } & Record<string, unknown>,
+  ) {
+    return this.request(
+      "POST",
+      `workspaces/${validId(workspaceId)}/loop-preflight`,
+      z.looseObject({ result: z.json() }),
+      body,
+    );
+  }
   public previewLoopSchedule(workspaceId: string, body: object) {
     return this.request(
       "POST",
@@ -753,17 +764,6 @@ export class CobaltApiClient {
       "DELETE",
     );
   }
-  public setTaskAutoWake(taskId: string, enabled: boolean, key: string) {
-    return this.mutate(
-      `tasks/${validId(taskId)}/auto-wake`,
-      { enabled },
-      key,
-      z.looseObject({ taskId: z.guid(), autoWakeOnResume: z.boolean() }),
-      undefined,
-      "PUT",
-    );
-  }
-
   public listWorkspaces(
     limit = 100,
     cursor?: string,
@@ -942,33 +942,6 @@ export class CobaltApiClient {
       {},
       key,
       cancelResponseSchema,
-      signal,
-    );
-  }
-  public suspendTask(
-    taskId: string,
-    key: string,
-    signal?: AbortSignal,
-  ): Promise<MutationResult<z.infer<typeof lifecycleResponseSchema>>> {
-    return this.mutate(
-      `tasks/${validId(taskId)}/suspend`,
-      {},
-      key,
-      lifecycleResponseSchema,
-      signal,
-    );
-  }
-  public resumeTask(
-    taskId: string,
-    body: object,
-    key: string,
-    signal?: AbortSignal,
-  ): Promise<MutationResult<z.infer<typeof lifecycleResponseSchema>>> {
-    return this.mutate(
-      `tasks/${validId(taskId)}/resume`,
-      body,
-      key,
-      lifecycleResponseSchema,
       signal,
     );
   }

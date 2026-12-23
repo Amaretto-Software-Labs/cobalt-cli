@@ -54,7 +54,7 @@ workspace list|use|current
 repo list
 agent list
 task list|get|search|create|messages|message-search|events
-task send|steer|cancel|suspend|resume|auto-wake|delete|wait|follow|open
+task send|steer|cancel|delete|wait|follow|open
 task queue list|hold|release|cancel|retry|move
 task environment list|attach|detach|dns-default
 environment list|get|create|update|start|stop|restart|delete|revoke-service|operation
@@ -96,18 +96,19 @@ cobalt role update pr-reviewer --name "PR Reviewer" --description "Review PRs" \
 
 cobalt task create --repo <repository-id> --pull-request 184 \
   --title "[PR Review 184] Review current revision" --retention persistent \
-  --default-role pr-reviewer --role pr-reviewer --no-auto-wake \
+  --default-role pr-reviewer --role pr-reviewer \
   --message "Review the exact head/base."
 cobalt task send <task-id> --role pr-reviewer --message "Review the next revision."
-cobalt task auto-wake <task-id> off
 ```
 
-Task creation supports `--on-hold`; inspect and release admission through
-`cobalt task queue`. Role selection belongs to task creation or message send.
-`task resume` restores compute and does not accept a role. Auto-wake controls
-generic environment restoration on resume; it is separate from automatic
-suspension after a turn. Server-side permissions, capacity, and immutable role
-snapshots apply to every command.
+Create a task with `--on-hold` to review it in `cobalt task queue` before release.
+Choose a role when creating a task or sending a message. The server checks
+permissions and capacity and records the role revision for each request.
+
+`cobalt task cancel <task-id>` requests cancellation of the active prompt.
+Queued prompts stay in order. The session keeps its files, including changes
+the prompt already made. Send another message to continue. In interactive
+mode, use `/cancel`.
 
 ## Reuse the branded OAuth callback in an MCP client
 
@@ -138,7 +139,7 @@ pnpm install --frozen-lockfile
 pnpm verify
 ```
 
-[`openapi/v1.json`](openapi/v1.json) is the canonical Cobalt External API schema copied from the product repository. `pnpm openapi:check` fails if its 39 CLI operations drift from the client mapping. The five OAuth browser-session operations are accounted for separately because they belong to the browser extension.
+[`openapi/v1.json`](openapi/v1.json) is the canonical Cobalt External API schema copied from the product repository. `pnpm openapi:check` compares the API operations with the client mapping. The five OAuth browser-session operations are accounted for separately because they belong to the browser extension.
 
 ## Releasing
 
@@ -162,8 +163,6 @@ Please report vulnerabilities privately through GitHub Security Advisories. Do n
 ## License
 
 Apache-2.0.
-
-Computer availability is automatic: Borealis suspends idle VMs and activates them for prompts, commands and previews. There is no task auto-suspend option. Workspace concurrency counts active agent turns or commands.
 
 ## Workspace environments and sidecars
 
@@ -198,7 +197,7 @@ Environment power actions are `start`, `stop`, `restart`, `delete` and
 `revoke-service`. Sidecar actions are `restart` and `delete`. Mutations require
 the observed resource generation where applicable; use the same explicit
 `--idempotency-key` when retrying an uncertain result. A durable attachment can
-remain recorded while its task is suspended. Inspect connectivity separately
+remain recorded while its task is idle. Inspect connectivity separately
 before relying on live access. `--bindings-file` accepts a JSON map of
 application variable names to sidecar DNS labels, for example
 `{"DATABASE_HOST":"db"}`. Cobalt resolves each label to its qualified private host.

@@ -18,7 +18,7 @@ import {
   type PageLike,
 } from "./runtime.js";
 import { runInteractive } from "./interactive.js";
-import { isTerminalTaskStatus } from "./task-status.js";
+import { cancellationFeedback, isTerminalTaskStatus } from "./task-status.js";
 import { packageVersion } from "./version.js";
 import { addEnvironmentCommands } from "./environment-commands.js";
 
@@ -505,20 +505,6 @@ export function createProgram(runtime: Runtime): Command {
     );
   }
 
-  task
-    .command("auto-wake <task-id> <state>")
-    .description("Set saved resume restoration: on or off.")
-    .action(async (taskId: string, state: string, _options, command) => {
-      if (!["on", "off"].includes(state))
-        throw new UsageError("State must be on or off.");
-      await mutation(
-        runtime,
-        command,
-        (context, key) =>
-          context.api.setTaskAutoWake(taskId, state === "on", key),
-        "taskAutoWake",
-      );
-    });
   addMessageMutation(
     task,
     runtime,
@@ -557,53 +543,23 @@ export function createProgram(runtime: Runtime): Command {
     );
   task
     .command("cancel <task-id>")
-    .description("Cancel the active turn.")
+    .description(
+      "Cancel the active prompt. Queued prompts and files stay in the session.",
+    )
     .action(async (taskId: string, _options, command) =>
-      mutation(
-        runtime,
-        command,
-        (context, key) => context.api.cancelTurn(taskId, key),
-        "taskOperationAccepted",
-        "Cancellation is accepted asynchronously; partial file, Git, or provider changes may remain.",
-      ),
-    );
-  task
-    .command("suspend <task-id>")
-    .action(async (taskId: string, _options, command) =>
-      mutation(
-        runtime,
-        command,
-        (context, key) => context.api.suspendTask(taskId, key),
-        "taskOperationAccepted",
-      ),
-    );
-  task
-    .command("resume <task-id>")
-    .option("--agent <agent>")
-    .option("--model <model>")
-    .option("--reasoning <effort>")
-    .action(async (taskId: string, options: AgentOptions, command) =>
-      mutation(
-        runtime,
-        command,
-        async (context, key) =>
-          context.api.resumeTask(
-            taskId,
-            hasAgentSelection(options)
-              ? {
-                  agent: await resolveAgent(
-                    context.api,
-                    context.requireWorkspace(),
-                    options.agent,
-                    options.model,
-                    options.reasoning,
-                  ),
-                }
-              : {},
-            key,
-          ),
-        "taskOperationAccepted",
-      ),
+      execute(runtime, command, operateScopes, true, async (context) => {
+        const key = mutationKey(command);
+        context.output.beginMutation(key);
+        const result = await context.api.cancelTurn(taskId, key);
+        const feedback = cancellationFeedback(result.value);
+        context.output.result(
+          "taskCancellation",
+          result.value,
+          key,
+          result.outcome,
+        );
+        if (feedback.warning) context.output.warning(feedback.warning);
+      }),
     );
   task
     .command("delete <task-id>")
@@ -1058,10 +1014,6 @@ function addTaskCreate(task: Command, runtime: Runtime): void {
     .option("--pull-request <number>", "Existing PR number.", parsePositive)
     .option("--default-role <key>")
     .option("--role <key>")
-    .option(
-      "--no-auto-wake",
-      "Disable generic resume restoration for finite workers.",
-    )
     .option("--on-hold", "Create without admitting compute until released.")
     .option("--agent <agent>")
     .option("--model <model>")
@@ -1157,7 +1109,6 @@ function addTaskCreate(task: Command, runtime: Runtime): void {
           retentionMode: options.retention,
           ...(environmentIds.length ? { environmentIds } : {}),
           ...(defaultDnsEnvironmentId ? { defaultDnsEnvironmentId } : {}),
-          autoWakeOnResume: options.autoWake,
           ...(options.onHold ? { createOnHold: true } : {}),
           ...(options.defaultRole
             ? { defaultRoleKey: options.defaultRole }
@@ -1391,14 +1342,12 @@ async function mutation(
     key: string,
   ) => Promise<{ value: unknown; outcome?: string }>,
   kind: string,
-  warning?: string,
 ): Promise<void> {
   await execute(runtime, command, operateScopes, true, async (context) => {
     const key = mutationKey(command);
     context.output.beginMutation(key);
     const result = await action(context, key);
     context.output.result(kind, result.value, key, result.outcome);
-    if (warning) context.output.warning(warning);
   });
 }
 
@@ -1516,7 +1465,6 @@ interface CreateOptions extends AgentOptions, MessageOptions {
   branch?: string;
   pullRequest?: number;
   defaultRole?: string;
-  autoWake: boolean;
   onHold?: boolean;
   cpu?: number;
   memory?: number;
@@ -1643,7 +1591,7 @@ function completion(shell: string): string | undefined {
     return `_cobalt_complete() {
   local commands="interactive auth workspace repo agent task environment pr-gate loop role completion version"
   local auth="login logout status" workspace="list use current" repo="list" agent="list"
-  local task="list get search create messages message-search events send steer cancel suspend resume auto-wake queue delete wait follow open"
+  local task="list get search create messages message-search events send steer cancel queue delete wait follow open"
   local loop="list get create update enable disable delete run rerun runs decisions lanes descriptors preview" role="list get create update delete"
   local previous="\${COMP_WORDS[COMP_CWORD-1]}" choices="$commands"
   case "\${COMP_WORDS[1]}" in auth) choices="$auth";; workspace) choices="$workspace";; repo) choices="$repo";; agent) choices="$agent";; task) choices="$task";; loop) choices="$loop";; role) choices="$role";; esac
@@ -1662,7 +1610,7 @@ _cobalt() {
     repo|agent) _values action list;;
     environment) _values action list get create update start stop restart delete revoke-service operation sidecar image-source;;
     pr-gate) _values action list configure action;;
-    task) _values action environment list get search create messages message-search events send steer cancel suspend resume auto-wake queue delete wait follow open;;
+    task) _values action environment list get search create messages message-search events send steer cancel queue delete wait follow open;;
     loop) _values action list get create update enable disable delete run rerun runs decisions lanes descriptors preview;;
     role) _values action list get create update delete;;
     completion) _values shell bash zsh fish powershell;;
@@ -1678,14 +1626,14 @@ complete -c cobalt -n '__fish_seen_subcommand_from workspace' -a 'list use curre
 complete -c cobalt -n '__fish_seen_subcommand_from repo agent' -a 'list'
 complete -c cobalt -n '__fish_seen_subcommand_from environment' -a 'list get create update start stop restart delete revoke-service operation sidecar image-source'
 complete -c cobalt -n '__fish_seen_subcommand_from pr-gate' -a 'list configure action'
-complete -c cobalt -n '__fish_seen_subcommand_from task' -a 'environment list get search create messages message-search events send steer cancel suspend resume auto-wake queue delete wait follow open'
+complete -c cobalt -n '__fish_seen_subcommand_from task' -a 'environment list get search create messages message-search events send steer cancel queue delete wait follow open'
 complete -c cobalt -n '__fish_seen_subcommand_from loop' -a 'list get create update enable disable delete run rerun runs decisions lanes descriptors preview'
 complete -c cobalt -n '__fish_seen_subcommand_from role' -a 'list get create update delete'
 complete -c cobalt -l environment -a 'prod dev demo local'`;
   if (shell === "powershell")
     return `Register-ArgumentCompleter -Native -CommandName cobalt -ScriptBlock {
   param($wordToComplete, $commandAst, $cursorPosition)
-  $words = @('interactive','auth','workspace','repo','agent','task','environment','pr-gate','sidecar','image-source','retry-image','repositories','tags','attach','detach','dns-default','operation','start','stop','restart','revoke-service','configure','action','loop','role','completion','version','login','logout','status','list','use','current','get','search','create','messages','message-search','events','send','steer','cancel','suspend','resume','delete','wait','follow','open','auto-wake','queue','hold','release','retry','move','update','enable','disable','run','rerun','schedules','preview','descriptors','runs','decisions','lanes','prod','dev','demo','local','bash','zsh','fish','powershell')
+  $words = @('interactive','auth','workspace','repo','agent','task','environment','pr-gate','sidecar','image-source','retry-image','repositories','tags','attach','detach','dns-default','operation','start','stop','restart','revoke-service','configure','action','loop','role','completion','version','login','logout','status','list','use','current','get','search','create','messages','message-search','events','send','steer','cancel','delete','wait','follow','open','queue','hold','release','retry','move','update','enable','disable','run','rerun','schedules','preview','descriptors','runs','decisions','lanes','prod','dev','demo','local','bash','zsh','fish','powershell')
   $words | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_,$_, 'ParameterValue', $_) }
 }`;
   return undefined;

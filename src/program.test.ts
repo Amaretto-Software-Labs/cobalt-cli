@@ -10,12 +10,17 @@ afterEach(() => {
 });
 
 describe("command catalog", () => {
-  it("does not offer a task auto-suspend policy", () => {
+  it("keeps computer lifecycle controls out of task commands", () => {
     const program = createProgram({} as Runtime);
     const create = program.commands
       .find((c) => c.name() === "task")!
       .commands.find((c) => c.name() === "create")!;
     expect(create.helpInformation()).not.toContain("--computer-idle-policy");
+    expect(create.helpInformation()).not.toContain("--no-auto-wake");
+    const names = create.parent!.commands.map((c) => c.name());
+    expect(names).toContain("cancel");
+    for (const name of ["suspend", "resume", "auto-wake"])
+      expect(names).not.toContain(name);
   });
 
   it("preserves all public Cobalt command paths", () => {
@@ -52,7 +57,6 @@ describe("command catalog", () => {
         "role create",
         "role update",
         "role delete",
-        "task auto-wake",
         "task queue",
         "task queue list",
         "task queue hold",
@@ -113,11 +117,9 @@ describe("command catalog", () => {
         "task message-search",
         "task messages",
         "task open",
-        "task resume",
         "task search",
         "task send",
         "task steer",
-        "task suspend",
         "task wait",
         "version",
         "workspace",
